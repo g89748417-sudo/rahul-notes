@@ -1,0 +1,39 @@
+name: Build Rahul Raj Notebook APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install app dependencies
+        run: |
+          npm install
+          npm install @capacitor/android@^7.0.0
+          npm install --save-dev @capacitor/assets
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Generate app icon and splash resources
+        run: npx capacitor-assets generate --android
+      - name: Sync web app
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rahul-Raj-Notebook-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
