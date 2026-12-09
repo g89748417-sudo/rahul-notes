@@ -1,0 +1,6 @@
+{
+  "appId": "com.rahul.notes",
+  "appName": "Rahul Notes",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
