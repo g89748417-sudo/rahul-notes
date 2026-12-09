@@ -26,6 +26,12 @@ jobs:
           npm install @capacitor/android@^7.0.0
       - name: Generate Android project
         run: npx cap add android
+      - name: Generate Android launcher icon
+        run: |
+          npm install --no-save sharp
+          mkdir -p assets
+          node -e "require('sharp')('www/assets/rahul-raj-notebook.svg').resize(1024, 1024).png().toFile('assets/icon.png')"
+          npx capacitor-assets generate --android
       - name: Sync web app
         run: npx cap sync android
       - name: Build debug APK
