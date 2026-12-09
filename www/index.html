@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f7f7f5">
+<title>Rahul Notes</title>
+<style>
+:root{--bg:#f7f7f5;--surface:#fff;--ink:#202124;--muted:#777b80;--line:#e9e9e6;--accent:#315cce;--shadow:0 8px 28px rgba(20,25,35,.055)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.dark{--bg:#111315;--surface:#1b1e21;--ink:#f3f4f5;--muted:#a2a7ad;--line:#303438;--accent:#91aaff;--shadow:0 8px 28px rgba(0,0,0,.18)}
+.app{max-width:980px;margin:auto;padding:22px 20px 110px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:48px;height:48px;border-radius:14px;object-fit:cover;display:block;box-shadow:0 3px 12px rgba(0,0,0,.16)}
+h1{font-size:22px;letter-spacing:-.7px;margin:0;font-weight:750}.sub{color:var(--muted);font-size:12px;margin-top:2px}
+.actions{display:flex;gap:9px}.iconbtn{width:42px;height:42px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;display:grid;place-items:center;font-size:18px;cursor:pointer}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 15px;height:52px;box-shadow:var(--shadow);margin-bottom:24px}
+.search input{border:0;outline:0;background:transparent;color:var(--ink);width:100%;font:inherit;font-size:14px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 13px}.sectionhead strong{font-size:13px;letter-spacing:.02em}.count{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:16px;min-height:145px;position:relative;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s}
+.note:active{transform:scale(.985)}.note.pinned{border-color:var(--accent)}.note h3{font-size:15px;margin:0 28px 8px 0;letter-spacing:-.2px;overflow-wrap:anywhere}.note p{font-size:13px;color:var(--muted);margin:0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.note .pin{position:absolute;right:13px;top:13px;color:var(--accent);font-size:14px}.note .date{font-size:10px;color:var(--muted);margin-top:14px}
+.note[data-color="yellow"]{background:#fff8df}.note[data-color="green"]{background:#eaf7ee}.note[data-color="blue"]{background:#eaf1ff}.note[data-color="pink"]{background:#fff0f3}
+.dark .note[data-color]{background:var(--surface)}
+.empty{grid-column:1/-1;text-align:center;padding:50px 15px;color:var(--muted);border:1px dashed var(--line);border-radius:18px}.empty b{display:block;color:var(--ink);margin-bottom:5px}
+.fab{position:fixed;right:max(22px,calc((100vw - 940px)/2));bottom:25px;background:var(--accent);color:white;border:0;border-radius:17px;height:58px;padding:0 21px;font-weight:700;font-size:15px;box-shadow:0 10px 25px rgba(49,92,206,.25);cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:rgba(10,12,16,.48);z-index:5;align-items:flex-end;justify-content:center;padding:12px}.modal.open{display:flex}
+.sheet{width:min(650px,100%);background:var(--surface);border-radius:23px;padding:20px;box-shadow:0 20px 70px rgba(0,0,0,.25);max-height:92vh;overflow:auto}
+.sheettop{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.sheettop strong{font-size:17px}.close{border:0;background:transparent;color:var(--muted);font-size:25px}
+.field{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font:inherit}.titlefield{font-size:21px;font-weight:700;letter-spacing:-.5px;margin-bottom:12px}.bodyfield{min-height:190px;resize:vertical;font-size:15px;line-height:1.6}
+.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:14px;margin-top:12px;flex-wrap:wrap}.colors{display:flex;gap:9px}.swatch{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer}.swatch.active{outline:2px solid var(--accent);outline-offset:2px}.save{border:0;background:var(--accent);color:white;border-radius:12px;padding:11px 19px;font-weight:700}.delete{border:0;background:transparent;color:#d34e4e;padding:10px}
+@media(max-width:700px){.app{padding:18px 15px 100px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.note{padding:14px;min-height:135px}.note h3{font-size:14px}.fab{right:17px;bottom:18px}}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.top{margin-bottom:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand"><img class="logo" src="assets/rahul-raj-notebook.png" alt="Rahul Raj Notebook logo"><div><h1>Rahul Notes</h1><div class="sub">A clear space for your thoughts</div></div></div>
+  <div class="actions"><button class="iconbtn" id="themeBtn" aria-label="Toggle theme">☾</button></div>
+ </header>
+ <label class="search"><span>⌕</span><input id="search" placeholder="Search your notes..." autocomplete="off"></label>
+ <div class="sectionhead"><strong>Pinned</strong><span class="count" id="pinCount">0 notes</span></div>
+ <section class="grid" id="pinned"></section>
+ <div class="sectionhead"><strong>All notes</strong><span class="count" id="allCount">0 notes</span></div>
+ <section class="grid" id="notes"></section>
+</div>
+<button class="fab" id="addBtn">＋ &nbsp; New note</button>
+<div class="modal" id="modal">
+ <div class="sheet">
+  <div class="sheettop"><strong id="editorLabel">New note</strong><button class="close" id="closeBtn">×</button></div>
+  <input class="field titlefield" id="noteTitle" placeholder="Title">
+  <textarea class="field bodyfield" id="noteBody" placeholder="Start writing..."></textarea>
+  <div class="tools">
+   <div class="colors">
+    <button class="swatch active" data-color="default" style="background:#e8e8e8" aria-label="Default"></button>
+    <button class="swatch" data-color="yellow" style="background:#f4d66d" aria-label="Yellow"></button>
+    <button class="swatch" data-color="green" style="background:#8ac99a" aria-label="Green"></button>
+    <button class="swatch" data-color="blue" style="background:#8eaff5" aria-label="Blue"></button>
+    <button class="swatch" data-color="pink" style="background:#f2a6b6" aria-label="Pink"></button>
+   </div>
+   <div><button class="delete" id="deleteBtn" style="display:none">Delete</button><button class="save" id="saveBtn">Save note</button></div>
+  </div>
+ </div>
+</div>
+<script>
+const KEY='rahul-notes-v1';let items=JSON.parse(localStorage.getItem(KEY)||'[]');let editing=null, color='default';
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(items));render()}
+function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function card(n){return `<article class="note ${n.pinned?'pinned':''}" data-color="${n.color||'default'}" data-id="${n.id}"><span class="pin">${n.pinned?'◆':''}</span><h3>${safe(n.title||'Untitled')}</h3><p>${safe(n.body||'No additional text')}</p><div class="date">${new Date(n.updated).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div></article>`}
+function render(){
+ const q=$('search').value.toLowerCase();const visible=items.filter(n=>(n.title+' '+n.body).toLowerCase().includes(q));
+ const pins=visible.filter(n=>n.pinned),rest=visible.filter(n=>!n.pinned);
+ $('pinned').innerHTML=pins.length?pins.map(card).join():`<div class="empty"><b>No pinned notes</b>Pin important notes to keep them here.</div>`;
+ $('notes').innerHTML=rest.length?rest.sort((a,b)=>b.updated-a.updated).map(card).join():`<div class="empty"><b>${items.length?'No matching notes':'Your space is ready'}</b>${items.length?'Try another search.':'Create your first note to get started.'}</div>`;
+ $('pinCount').textContent=pins.length+' notes';$('allCount').textContent=visible.length+' notes';
+ document.querySelectorAll('.note').forEach(el=>el.addEventListener('click',()=>openEditor(el.dataset.id)));
+}
+function openEditor(id=null){editing=id;color='default';let n=items.find(x=>x.id===id);$('editorLabel').textContent=n?'Edit note':'New note';$('noteTitle').value=n?.title||'';$('noteBody').value=n?.body||'';color=n?.color||'default';$('deleteBtn').style.display=n?'inline-block':'none';document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b.dataset.color===color));$('modal').classList.add('open');setTimeout(()=>$('noteTitle').focus(),100)}
+function closeEditor(){$('modal').classList.remove('open')}
+$('addBtn').onclick=()=>openEditor();$('closeBtn').onclick=closeEditor;$('search').oninput=render;
+$('saveBtn').onclick=()=>{let title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title&&!body){closeEditor();return}let now=Date.now();if(editing){let n=items.find(x=>x.id===editing);Object.assign(n,{title,body,color,updated:now})}else items.unshift({id:crypto.randomUUID?crypto.randomUUID():String(now),title,body,color,pinned:false,updated:now});persist();closeEditor()};
+$('deleteBtn').onclick=()=>{if(editing&&confirm('Delete this note?')){items=items.filter(n=>n.id!==editing);persist();closeEditor()}};
+document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{color=b.dataset.color;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('active',x===b))});
+$('themeBtn').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('rahul-notes-dark',document.body.classList.contains('dark'));$('themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾'};
+if(localStorage.getItem('rahul-notes-dark')==='true'){document.body.classList.add('dark');$('themeBtn').textContent='☀'}
+document.addEventListener('contextmenu',e=>{let el=e.target.closest('.note');if(!el)return;e.preventDefault();let n=items.find(x=>x.id===el.dataset.id);if(n){n.pinned=!n.pinned;n.updated=Date.now();persist()}});
+render();
+</script>
+</body></html>
